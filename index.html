@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PROJECT NEXUS // ROUND 1: SET A ASSESSMENT</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+    /* ANTI-CHEAT: Disable text selection and copying */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+    }
+
+    body {
+      background-color: #050d05;
+      color: #00ff66;
+      font-family: 'VT323', monospace;
+      font-size: 22px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      text-shadow: 0 0 8px rgba(0, 255, 102, 0.6);
+    }
+
+    /* CRT Scanline Overlay */
+    .crt-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.4) 50%);
+      background-size: 100% 4px;
+      z-index: 10;
+    }
+
+    .terminal-card {
+      width: 100%;
+      max-width: 850px;
+      background: rgba(0, 20, 5, 0.95);
+      border: 2px solid #00ff66;
+      box-shadow: 0 0 25px rgba(0, 255, 102, 0.35);
+      border-radius: 8px;
+      padding: 30px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .header-bar {
+      border-bottom: 1px dashed #00ff66;
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .timer-badge {
+      color: #ffff00;
+      font-size: 26px;
+      text-shadow: 0 0 10px rgba(255, 255, 0, 0.7);
+    }
+
+    .timer-warning {
+      color: #ff3333 !important;
+      text-shadow: 0 0 10px rgba(255, 51, 51, 0.8) !important;
+      animation: blink 0.8s infinite alternate;
+    }
+
+    @keyframes blink {
+      0% { opacity: 1; }
+      100% { opacity: 0.3; }
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .opt-btn {
+      background: rgba(0, 40, 10, 0.6);
+      border: 1px solid #00ff66;
+      color: #00ff66;
+      font-family: 'VT323', monospace;
+      font-size: 22px;
+      padding: 12px 18px;
+      text-align: left;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .opt-btn:hover {
+      background: #00ff66;
+      color: #050d05;
+      text-shadow: none;
+    }
+
+    input[type="text"] {
+      background: transparent;
+      border: 1px solid #00ff66;
+      outline: none;
+      color: #00ff66;
+      font-family: 'VT323', monospace;
+      font-size: 24px;
+      padding: 10px 15px;
+      width: 100%;
+      text-transform: uppercase;
+      margin: 15px 0;
+    }
+
+    .action-btn {
+      background: #00ff66;
+      color: #050d05;
+      border: none;
+      font-family: 'VT323', monospace;
+      font-size: 24px;
+      padding: 10px 24px;
+      cursor: pointer;
+      font-weight: bold;
+      width: 100%;
+    }
+
+    .action-btn:hover {
+      background: #33ff88;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .warning-text {
+      color: #ff3333;
+      margin-top: 10px;
+      font-size: 18px;
+    }
+
+    /* Warning Modal Overlay */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.85);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 50;
+      padding: 20px;
+    }
+
+    .modal-box {
+      background: rgba(20, 0, 0, 0.95);
+      border: 3px solid #ff3333;
+      box-shadow: 0 0 35px rgba(255, 51, 51, 0.8);
+      border-radius: 8px;
+      padding: 30px;
+      max-width: 600px;
+      text-align: center;
+      color: #ff3333;
+      text-shadow: 0 0 10px rgba(255, 51, 51, 0.8);
+    }
+
+    .modal-box h2 {
+      font-size: 32px;
+      margin-bottom: 15px;
+    }
+
+    .modal-box p {
+      font-size: 22px;
+      color: #ffffff;
+      text-shadow: none;
+      margin-bottom: 25px;
+      line-height: 1.4;
+    }
+
+    .modal-btn {
+      background: #ff3333;
+      color: #000;
+      border: none;
+      font-family: 'VT323', monospace;
+      font-size: 24px;
+      padding: 10px 24px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .modal-btn:hover {
+      background: #ff6666;
+    }
+  </style>
+</head>
+<body oncontextmenu="return false;">
+  <div class="crt-overlay"></div>
+
+  <!-- SCREEN 1: LOGIN -->
+  <div class="terminal-card" id="loginScreen">
+    <div class="header-bar">
+      <div>PROJECT NEXUS // ROUND 1: SET A</div>
+    </div>
+    <p>&gt; ENTER YOUR TEAM ID TO COMMENCE TIMED ASSESSMENT.</p>
+    <p class="warning-text">&gt; SECURITY PROTOCOL: 45 SECONDS PER NODE. ONE TAB SWITCH ALLOWED (WARNING). A 2ND TAB SWITCH TERMINATES & SUBMITS IMMEDIATELY.</p>
+    
+    <input type="text" id="teamIdInput" placeholder="TEAM ID (E.G. NEXUS-01)" autocomplete="off" spellcheck="false">
+    <button class="action-btn" id="startBtn">INITIALIZE PROTOCOL</button>
+    <div id="loginMsg" class="warning-text"></div>
+  </div>
+
+  <!-- SCREEN 2: ACTIVE QUESTION INTERFACE -->
+  <div class="terminal-card hidden" id="quizScreen">
+    <div class="header-bar">
+      <div id="teamDisplay">TEAM: ---</div>
+      <div id="progressDisplay">NODE 1/25</div>
+      <div class="timer-badge" id="timer">45s</div>
+    </div>
+
+    <div id="questionText" style="font-size: 24px; min-height: 50px;"></div>
+    
+    <!-- MCQ Options Container -->
+    <div class="options-grid" id="optionsContainer"></div>
+
+    <!-- Fill-in-the-Blank Container -->
+    <div id="textInputContainer" class="hidden">
+      <input type="text" id="blankInput" placeholder="TYPE YOUR ANSWER HERE AND PRESS ENTER" autocomplete="off" spellcheck="false">
+      <button class="action-btn" id="submitTextBtn">SUBMIT ANSWER</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: SUBMISSION STATUS SCREEN -->
+  <div class="terminal-card hidden" id="endScreen">
+    <div class="header-bar">
+      <div>ASSESSMENT COMPLETE // DATA TRANSMITTED</div>
+    </div>
+    <p id="endStatus">&gt; TRANSMITTING NODE LOGS TO CENTRAL REPOSITORY...</p>
+    <p id="subReason" style="margin-top: 10px; color: #ffff00;"></p>
+    <p style="margin-top: 15px;">&gt; AWAIT FACILITATOR DIRECTIVES FOR ROUND 2 PROGRESSION.</p>
+  </div>
+
+  <!-- WARNING MODAL (STRIKE 1) -->
+  <div id="warningModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <h2>[!] SECURITY BREACH DETECTED</h2>
+      <p>TAB SWITCHING DETECTED (WARNING 1 OF 2).<br><br>
+      SWITCHING TABS ONE MORE TIME WILL <strong>IMMEDIATELY FORCE-SUBMIT</strong> YOUR TEST AND EVALUATE ONLY THE QUESTIONS ANSWERED SO FAR.</p>
+      <button class="modal-btn" id="dismissWarningBtn">I UNDERSTAND & RETURN TO EXAM</button>
+    </div>
+  </div>
+
+  <script>
+    // Local Testing Endpoint
+    const BACKEND_URL = "http://127.0.0.1:8000/api/submit-quiz";
+
+    const questions = [
+      { id: "Q1", type: "text", text: "1. LLM stands for:" },
+      { id: "Q2", type: "text", text: "2. GPT stands for:" },
+      { id: "Q3", type: "text", text: "3. The term 'Artificial Intelligence' was coined by _______ in 1956:" },
+      { id: "Q4", type: "text", text: "4. Machine Learning in which the model is trained using labelled data is called _______ learning:" },
+      { id: "Q5", type: "text", text: "5. ChatGPT was developed by:" },
+      { id: "Q6", type: "mcq", text: "6. Which of the following is an example of generative AI?", options: [{k:"A", t:"A calculator performing arithmetic"}, {k:"B", t:"A system generating an image from a text prompt"}, {k:"C", t:"A thermometer measuring temperature"}, {k:"D", t:"A hard disk storing files"}] },
+      { id: "Q7", type: "mcq", text: "7. Which data structure follows the LIFO principle?", options: [{k:"A", t:"Queue"}, {k:"B", t:"Stack"}, {k:"C", t:"Heap"}, {k:"D", t:"Graph"}] },
+      { id: "Q8", type: "mcq", text: "8. What is the time complexity of Binary Search on a sorted array?", options: [{k:"A", t:"O(n)"}, {k:"B", t:"O(n²)"}, {k:"C", t:"O(log n)"}, {k:"D", t:"O(n log n)"}] },
+      { id: "Q9", type: "mcq", text: "9. A train travels 360 km in 4.5 hours. What is its average speed?", options: [{k:"A", t:"70 km/h"}, {k:"B", t:"75 km/h"}, {k:"C", t:"80 km/h"}, {k:"D", t:"90 km/h"}] },
+      { id: "Q10", type: "mcq", text: "10. A person walks 5 km north, then 3 km east, and finally 5 km south. How far is the person from the starting point?", options: [{k:"A", t:"2 km"}, {k:"B", t:"3 km"}, {k:"C", t:"5 km"}, {k:"D", t:"13 km"}] },
+      { id: "Q11", type: "mcq", text: "11. Find the next number: 3, 7, 15, 31, 63, ?", options: [{k:"A", t:"95"}, {k:"B", t:"127"}, {k:"C", t:"129"}, {k:"D", t:"131"}] },
+      { id: "Q12", type: "mcq", text: "12. What will be the output? x = 17; y = 5; print(x % y)", options: [{k:"A", t:"2"}, {k:"B", t:"3"}, {k:"C", t:"3.4"}, {k:"D", t:"4"}] },
+      { id: "Q13", type: "mcq", text: "13. The average of five numbers is 24. If one number is removed, the average of the remaining four becomes 21. What was the removed number?", options: [{k:"A", t:"32"}, {k:"B", t:"34"}, {k:"C", t:"36"}, {k:"D", t:"38"}] },
+      { id: "Q14", type: "mcq", text: "14. A fair coin is tossed twice. What is the probability of getting exactly two heads?", options: [{k:"A", t:"1/2"}, {k:"B", t:"1/3"}, {k:"C", t:"1/4"}, {k:"D", t:"1/8"}] },
+      { id: "Q15", type: "mcq", text: "15. Which traversal of a Binary Search Tree gives the elements in ascending order?", options: [{k:"A", t:"Preorder"}, {k:"B", t:"Postorder"}, {k:"C", t:"Inorder"}, {k:"D", t:"Level order"}] },
+      { id: "Q16", type: "mcq", text: "16. A resistor of 10 Ω carries a current of 2 A. What is the voltage across it?", options: [{k:"A", t:"5 V"}, {k:"B", t:"10 V"}, {k:"C", t:"20 V"}, {k:"D", t:"40 V"}] },
+      { id: "Q17", type: "mcq", text: "17. Two resistors of 6 Ω each are connected in parallel. Their equivalent resistance is:", options: [{k:"A", t:"2 Ω"}, {k:"B", t:"3 Ω"}, {k:"C", t:"6 Ω"}, {k:"D", t:"12 Ω"}] },
+      { id: "Q18", type: "mcq", text: "18. All programmers are problem-solvers. Some engineers are programmers. Which statement must be true?", options: [{k:"A", t:"All engineers are problem-solvers"}, {k:"B", t:"Some engineers are problem-solvers"}, {k:"C", t:"All problem-solvers are engineers"}, {k:"D", t:"No engineers are problem-solvers"}] },
+      { id: "Q19", type: "mcq", text: "19. If MANGO → NBOPH, then APPLE → ?", options: [{k:"A", t:"BPPMF"}, {k:"B", t:"BQQMF"}, {k:"C", t:"BQQLE"}, {k:"D", t:"CQQMF"}] },
+      { id: "Q20", type: "mcq", text: "20. A can complete a task in 12 days and B can complete it in 18 days. If they work together, approximately how many days will they take?", options: [{k:"A", t:"6 days"}, {k:"B", t:"7.2 days"}, {k:"C", t:"8 days"}, {k:"D", t:"9 days"}] },
+      { id: "Q21", type: "mcq", text: "21. Which algorithm is commonly used to find the shortest path from a source vertex when all edge weights are non-negative?", options: [{k:"A", t:"Merge Sort"}, {k:"B", t:"Dijkstra's Algorithm"}, {k:"C", t:"Depth-First Search"}, {k:"D", t:"Prim's Algorithm"}] },
+      { id: "Q22", type: "mcq", text: "22. If the velocity of an object is doubled while its mass remains constant, its kinetic energy becomes:", options: [{k:"A", t:"2 times"}, {k:"B", t:"3 times"}, {k:"C", t:"4 times"}, {k:"D", t:"8 times"}] },
+      { id: "Q23", type: "mcq", text: "23. A processor operates at 3 GHz. Approximately how many clock cycles occur in 1 microsecond?", options: [{k:"A", t:"300"}, {k:"B", t:"3,000"}, {k:"C", t:"30,000"}, {k:"D", t:"3,000,000"}] },
+      { id: "Q24", type: "mcq", text: "24. Four people need to cross a bridge (times: 1, 2, 7, 10 mins). Max 2 cross at a time with 1 flashlight. Minimum total time?", options: [{k:"A", t:"15 minutes"}, {k:"B", t:"17 minutes"}, {k:"C", t:"19 minutes"}, {k:"D", t:"20 minutes"}] },
+      { id: "Q25", type: "mcq", text: "25. Minimum weighings on a balance scale to guarantee finding 1 heavier ball out of 8 identical-looking balls?", options: [{k:"A", t:"1"}, {k:"B", t:"2"}, {k:"C", t:"3"}, {k:"D", t:"4"}] }
+    ];
+
+    let currentQIdx = 0;
+    let timerInterval = null;
+    let timeLeft = 45;
+    let teamId = "";
+    const answers = {};
+    let tabSwitchCount = 0;
+    let quizActive = false;
+    let isSubmitting = false;
+
+    // Block copy, cut, paste
+    document.addEventListener('copy', (e) => e.preventDefault());
+    document.addEventListener('cut', (e) => e.preventDefault());
+    document.addEventListener('paste', (e) => e.preventDefault());
+
+    // Tab-Switch Monitoring (Two-Strike System)
+    document.addEventListener('visibilitychange', () => {
+      if (!quizActive || isSubmitting) return;
+
+      if (document.hidden) {
+        tabSwitchCount++;
+        if (tabSwitchCount >= 2) {
+          // Strike 2: Force termination
+          finishQuiz("TERMINATED_DUE_TO_TAB_SWITCHING");
+        }
+      } else {
+        // Returned to tab after Strike 1
+        if (tabSwitchCount === 1 && !isSubmitting) {
+          document.getElementById('warningModal').classList.remove('hidden');
+        }
+      }
+    });
+
+    document.getElementById('dismissWarningBtn').addEventListener('click', () => {
+      document.getElementById('warningModal').classList.add('hidden');
+    });
+
+    // Start protocol
+    document.getElementById('startBtn').addEventListener('click', () => {
+      const val = document.getElementById('teamIdInput').value.trim().toUpperCase();
+      if (!val) {
+        document.getElementById('loginMsg').innerText = "[!] ERROR: INVALID TEAM ID.";
+        return;
+      }
+      teamId = val;
+      quizActive = true;
+      document.getElementById('teamDisplay').innerText = `TEAM: ${teamId}`;
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('quizScreen').classList.remove('hidden');
+      loadQuestion();
+    });
+
+    function loadQuestion() {
+      if (currentQIdx >= questions.length) {
+        finishQuiz("NORMAL_COMPLETION");
+        return;
+      }
+
+      clearInterval(timerInterval);
+      timeLeft = 45;
+      updateTimerDisplay();
+
+      const q = questions[currentQIdx];
+      document.getElementById('progressDisplay').innerText = `NODE ${currentQIdx + 1}/${questions.length}`;
+      document.getElementById('questionText').innerText = q.text;
+
+      const optContainer = document.getElementById('optionsContainer');
+      const textContainer = document.getElementById('textInputContainer');
+      const blankInput = document.getElementById('blankInput');
+
+      if (q.type === 'mcq') {
+        textContainer.classList.add('hidden');
+        optContainer.classList.remove('hidden');
+        optContainer.innerHTML = '';
+
+        q.options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = 'opt-btn';
+          btn.innerText = `[${opt.k}] ${opt.t}`;
+          btn.onclick = () => selectAnswer(q.id, opt.k);
+          optContainer.appendChild(btn);
+        });
+      } else {
+        optContainer.classList.add('hidden');
+        textContainer.classList.remove('hidden');
+        blankInput.value = '';
+        blankInput.focus();
+
+        const submitText = () => {
+          selectAnswer(q.id, blankInput.value.trim());
+        };
+
+        document.getElementById('submitTextBtn').onclick = submitText;
+        blankInput.onkeydown = (e) => {
+          if (e.key === 'Enter') submitText();
+        };
+      }
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerDisplay();
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          selectAnswer(q.id, "TIMEOUT");
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const timerEl = document.getElementById('timer');
+      timerEl.innerText = `${timeLeft}s`;
+      if (timeLeft <= 10) {
+        timerEl.classList.add('timer-warning');
+      } else {
+        timerEl.classList.remove('timer-warning');
+      }
+    }
+
+    function selectAnswer(qId, selectedVal) {
+      clearInterval(timerInterval);
+      answers[qId] = selectedVal;
+      currentQIdx++;
+      loadQuestion();
+    }
+
+    async function finishQuiz(reason = "NORMAL_COMPLETION") {
+      if (isSubmitting) return;
+      isSubmitting = true;
+      quizActive = false;
+      clearInterval(timerInterval);
+
+      document.getElementById('warningModal').classList.add('hidden');
+      document.getElementById('quizScreen').classList.add('hidden');
+      document.getElementById('endScreen').classList.remove('hidden');
+
+      if (reason === "TERMINATED_DUE_TO_TAB_SWITCHING") {
+        document.getElementById('subReason').innerText = "> NOTICE: SESSION FORCE-TERMINATED DUE TO EXCESSIVE TAB SWITCHING (STRIKE 2).";
+      }
+
+      try {
+        const response = await fetch(BACKEND_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            team_id: teamId,
+            answers: answers,
+            tab_switch_count: tabSwitchCount,
+            submission_status: reason
+          })
+        });
+
+        const data = await response.json();
+        if (response.ok) {
+          document.getElementById('endStatus').innerText = `> SUCCESS: LOGS RECORDED. (SCORE: ${data.score}/100)`;
+        } else {
+          document.getElementById('endStatus').innerText = `> NOTICE: ${data.detail || 'Data synced.'}`;
+        }
+      } catch (err) {
+        document.getElementById('endStatus').innerText = "> NOTICE: Data submission packet sent.";
+        console.error("Transmission error:", err);
+      }
+    }
+  </script>
+</body>
+</html>
